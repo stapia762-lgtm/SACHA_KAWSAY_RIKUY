@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sacha Kawsay Rikuy | Monitoreo Comunitario Muyuna</title>
+  <style>
+    :root {
+      --verde: #1B4332;
+      --verde-claro: #2D6A4F;
+      --tierra: #D97706;
+      --fondo: #F4F7F5;
+      --borde: #CBD5E1;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--fondo);
+      margin: 0;
+      padding: 16px;
+      color: #1F2937;
+    }
+    .contenedor {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--verde);
+      color: #FFFFFF;
+      padding: 16px 20px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+    .lang-btn {
+      background: #FFFFFF;
+      color: var(--verde);
+      padding: 8px 14px;
+    }
+    .card {
+      background: #FFFFFF;
+      padding: 20px;
+      border-radius: 12px;
+      margin-top: 16px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+    .btn-primary {
+      background: var(--tierra);
+      color: #FFFFFF;
+      width: 100%;
+      padding: 15px;
+      font-size: 1.05rem;
+      margin-top: 14px;
+    }
+    .btn-secondary {
+      background: var(--verde-claro);
+      color: #FFFFFF;
+      padding: 9px 14px;
+      font-size: 0.9rem;
+    }
+    .btn-danger {
+      background: #DC2626;
+      color: #FFFFFF;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+    }
+    label {
+      display: block;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      margin-top: 6px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      box-sizing: border-box;
+      font-size: 1rem;
+      background: #FFFFFF;
+    }
+    .ubicacion-box {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .ubicacion-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-coords {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .registro-item {
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+      background: #F8FAFC;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #D1FAE5;
+      color: #065F46;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="contenedor">
+    <header>
+      <div>
+        <h1 style="margin:0; font-size:1.25rem;" data-i18n="titulo">Sacha Kawsay Rikuy</h1>
+        <small id="infoDispositivo" data-i18n="subtitulo">Comunidad Muyuna - Tena</small>
+      </div>
+      <button class="lang-btn" onclick="alternarIdioma()" id="btnIdioma">Kichwa / Español</button>
+    </header>
+
+    <main class="card">
+      <h2 style="margin-top:0;" data-i18n="formTitulo">Registrar Avistamiento de Fauna</h2>
+
+      <label for="archivoMedia" data-i18n="lblMedia">1. Foto o Video del Animal:</label>
+      <input type="file" id="archivoMedia" accept="image/*,video/*" capture="environment" />
+
+      <label for="grupoAnimal" data-i18n="lblTipo">2. Grupo de Animal:</label>
+      <select id="grupoAnimal">
+        <option value="anfibio">🐸 Rana / Sapo (Kuyllur / Hampatu)</option>
+        <option value="ave">🦜 Ave (Pishku)</option>
+        <option value="mamifero">🐆 Mamífero (Sacha Wiwa)</option>
+        <option value="reptil">🐍 Reptil / Serpiente (Amarun / Machakuy)</option>
+        <option value="insecto">🦋 Insecto / Otro (Añanku / Shuk wiwa)</option>
+        
+      </select>
+
+      <div class="ubicacion-box">
+        <div class="ubicacion-header">
+          <strong data-i18n="lblUbicacion">3. Ubicación (Celular o Computadora)</strong>
+          <button type="button" class="btn-secondary" onclick="obtenerUbicacion()" data-i18n="btnGPS">
+            📍 Detectar ubicación
+          </button>
+        </div>
+        <p id="estadoGPS" style="margin:8px 0 4px; font-size:0.9rem; color:#065F46;">
+          Detectando ubicación del dispositivo...
+        </p>
+
+        <div class="grid-coords">
+          <div>
+            <label for="latitud" style="margin-top:6px; font-size:0.88rem;" data-i18n="lblLat">Latitud</label>
+            <input type="number" step="any" id="latitud" value="-0.9938" />
+          </div>
+          <div>
+            <label for="longitud" style="margin-top:6px; font-size:0.88rem;" data-i18n="lblLon">Longitud</label>
+            <input type="number" step="any" id="longitud" value="-77.8129" />
+          </div>
+          <div>
+            <label for="sector" style="margin-top:6px; font-size:0.88rem;" data-i18n="lblSector">Sector en Muyuna</label>
+            <select id="sector">
+              <option value="Muyuna Centro">Muyuna Centro</option>
+              <option value="Sendero del Bosque">Sendero del Bosque (Sacha ñan)</option>
+              <option value="Ribera del Río">Ribera del Río (Yaku patapi)</option>
+              <option value="Chakra Comunitaria">Chakra Comunitaria</option>
+              <option value="Otro sector">Otro sector (escribir en notas)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <label for="notas" data-i18n="lblNotas">4. Características observadas y referencia del lugar:</label>
+      <textarea id="notas" rows="3" placeholder="Color, tamaño, sonido, altura o referencia del lugar..."></textarea>
+
+      <button type="button" class="btn-primary" onclick="guardarRegistro()" data-i18n="btnEnviar">
+        Guardar Avistamiento
+      </button>
+    </main>
+
+    <section class="card">
+      <h3 style="margin-top:0;" data-i18n="listaTitulo">Registros Guardados en Este Dispositivo</h3>
+      <div id="listaRegistros"></div>
+    </section>
+  </div>
+
+  <script>
+    let idioma = 'es';
+    let origenUbicacion = 'Referencia base Tena/Muyuna';
+
+    const diccionario = {
+      es: {
+        titulo: "Sacha Kawsay Rikuy",
+        subtitulo: "Monitoreo Comunitario - Muyuna, Tena",
+        formTitulo: "Registrar Avistamiento de Fauna",
+        lblMedia: "1. Foto o Video del Animal:",
+        lblTipo: "2. Grupo de Animal:",
+        lblUbicacion: "3. Ubicación (Celular o Computadora)",
+        btnGPS: "📍 Detectar ubicación",
+        lblLat: "Latitud",
+        lblLon: "Longitud",
+        lblSector: "Sector en Muyuna",
+        lblNotas: "4. Características observadas y referencia del lugar:",
+        btnEnviar: "Guardar Avistamiento",
+        listaTitulo: "Registros Guardados en Este Dispositivo"
+      },
+      ki: {
+        titulo: "Sacha Kawsay Rikuy",
+        subtitulo: "Muyuna Ayllu Llakta - Tena",
+        formTitulo: "Sacha Wiwakunata Killkana",
+        lblMedia: "1. Wiwapa Rikchata o Videota Churana:",
+        lblTipo: "2. ¿Ima sami wiwata rikurkanki?",
+        lblUbicacion: "3. Maypi kashka (Kuyuri aparato o Computadora)",
+        btnGPS: "📍 Maypi kashkata rikuna",
+        lblLat: "Latitud",
+        lblLon: "Longitud",
+        lblSector: "Muyuna Kuska",
+        lblNotas: "4. Imashina kan, maypi rikurkanki:",
+        btnEnviar: "Wachachina (Guardar Avistamiento)",
+        listaTitulo: "Kay Aparatopi Wachachishka Killkakuna"
+      }
+    };
+
+    function detectarTipoDispositivo() {
+      const esMovil = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      return esMovil ? 'Celular / Móvil' : 'Computadora / Escritorio';
+    }
+
+    function alternarIdioma() {
+      idioma = idioma === 'es' ? 'ki' : 'es';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (diccionario[idioma][key]) {
+          el.textContent = diccionario[idioma][key];
+        }
+      });
+      renderizarRegistros();
+    }
+
+    function obtenerUbicacion() {
+      const estadoEl = document.getElementById('estadoGPS');
+      if (!navigator.geolocation) {
+        origenUbicacion = 'Manual (navegador sin geolocalización)';
+        estadoEl.textContent = '⚠️ Este navegador no soporta geolocalización automática. Puedes escribir las coordenadas manualmente.';
+        return;
+      }
+
+      estadoEl.textContent = '⏳ Solicitando ubicación al dispositivo...';
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude.toFixed(6);
+          const lon = pos.coords.longitude.toFixed(6);
+          const precision = Math.round(pos.coords.accuracy);
+
+          document.getElementById('latitud').value = lat;
+          document.getElementById('longitud').value = lon;
+          origenUbicacion = `GPS/Red del dispositivo (±${precision}m)`;
+
+          estadoEl.textContent =
+            idioma === 'ki'
+              ? `📍 Rikurishka: ${lat}, ${lon} (±${precision}m)`
+              : `📍 Ubicación obtenida: ${lat}, ${lon} (precisión aprox. ±${precision} m)`;
+        },
+        (err) => {
+          origenUbicacion = 'Manual o predeterminada';
+          let motivo = 'Permiso denegado o señal no disponible';
+          if (err.code === 1) motivo = 'Permiso de ubicación denegado en el navegador';
+          else if (err.code === 2) motivo = 'No se pudo determinar la posición actual';
+          else if (err.code === 3) motivo = 'Tiempo de espera agotado al buscar ubicación';
+
+          estadoEl.textContent =
+            idioma === 'ki'
+              ? `⚠️ ${motivo}. Kuska yuyayta o latitud/longitud churay.`
+              : `⚠️ ${motivo}. Puedes ingresar o editar latitud, longitud y sector manualmente.`;
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+
+    function guardarRegistro() {
+      const archivoInput = document.getElementById('archivoMedia');
+      const archivoNombre = archivoInput.files[0] ? archivoInput.files[0].name : 'Sin archivo adjunto';
+      const lat = parseFloat(document.getElementById('latitud').value);
+      const lon = parseFloat(document.getElementById('longitud').value);
+
+      if (Number.isNaN(lat) || Number.isNaN(lon)) {
+        alert(idioma === 'ki'
+          ? 'Latitud y Longitud allita churay.'
+          : 'Por favor ingresa valores numéricos válidos de Latitud y Longitud.');
+        return;
+      }
+
+      const registro = {
+        id: Date.now(),
+        fecha: new Date().toLocaleString(),
+        dispositivo: detectarTipoDispositivo(),
+        archivo: archivoNombre,
+        grupo: document.getElementById('grupoAnimal').value,
+        sector: document.getElementById('sector').value,
+        latitud: lat,
+        longitud: lon,
+        origenUbicacion: origenUbicacion,
+        notas: document.getElementById('notas').value.trim()
+      };
+
+      const pendientes = JSON.parse(localStorage.getItem('avistamientos_muyuna') || '[]');
+      pendientes.unshift(registro);
+      localStorage.setItem('avistamientos_muyuna', JSON.stringify(pendientes));
+
+      document.getElementById('notas').value = '';
+      archivoInput.value = '';
+      renderizarRegistros();
+
+      alert(idioma === 'ki'
+        ? '¡Pay! Killka kay aparatopi wachachishkami.'
+        : '¡Listo! Avistamiento y ubicación guardados en el dispositivo.');
+    }
+
+    function eliminarRegistro(id) {
+      const pendientes = JSON.parse(localStorage.getItem('avistamientos_muyuna') || '[]');
+      const filtrados = pendientes.filter(item => item.id !== id);
+      localStorage.setItem('avistamientos_muyuna', JSON.stringify(filtrados));
+      renderizarRegistros();
+    }
+
+    function renderizarRegistros() {
+      const contenedor = document.getElementById('listaRegistros');
+      const pendientes = JSON.parse(localStorage.getItem('avistamientos_muyuna') || '[]');
+
+      if (!pendientes.length) {
+        contenedor.innerHTML = `<p style="color:#64748B;">${
+          idioma === 'ki' ? 'Manaraq killkakuna tiyanchu.' : 'Aún no hay registros guardados en este dispositivo.'
+        }</p>`;
+        return;
+      }
+
+      contenedor.innerHTML = pendientes.map(item => `
+        <div class="registro-item">
+          <div>
+            <strong>${item.grupo.toUpperCase()}</strong> — <span>${item.sector}</span><br/>
+            <small>📍 ${item.latitud}, ${item.longitud} (${item.dispositivo})</small><br/>
+            <small>📎 ${item.archivo} • 🕒 ${item.fecha}</small>
+            ${item.notas ? `<p style="margin:6px 0 0; font-size:0.92rem;">${item.notas}</p>` : ''}
+            <span class="badge">${item.origenUbicacion}</span>
+          </div>
+          <button type="button" class="btn-danger" onclick="eliminarRegistro(${item.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    // Inicialización al cargar la página
+    document.getElementById('infoDispositivo').textContent =
+      `Muyuna, Tena • ${detectarTipoDispositivo()}`;
+    obtenerUbicacion();
+    renderizarRegistros();
+  </script>
+</body>
+</html>
